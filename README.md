@@ -4,7 +4,8 @@
 客户端拿到一次性票据换取自己的访问令牌。仓库同时提供 **Windows/.NET** 与 **Android/Kotlin** 两套实现。
 
 - 浏览器授权登录：客户端用浏览器打开授权页，用户在网页确认后跳回客户端，凭票据换取令牌。
-- 扫码登录：客户端展示二维码，手机上打开确认页登录并确认，客户端轮询取票。
+- 扫码登录：一台设备（如 Windows）展示二维码，**已登录的手机客户端**扫码并用自己的令牌确认，展示端轮询取票。
+  手机浏览器不参与、也不被视为可信授权来源。
 - 令牌：访问令牌 2 小时、刷新令牌 30 天滑动，刷新时轮换；服务端只保存令牌哈希，可随时吊销。
 
 ## 目录结构
@@ -22,9 +23,9 @@ tests/Jsspace.Auth.Client.Tests   .NET 单元测试
 | 接口 | 方法 | 说明 |
 | --- | --- | --- |
 | `/auth/authorize` | GET | 授权确认页；未登录会跳转 `/login`，确认后 302 到回调地址并带 `ticket` |
-| `/auth/scan?id=` | GET | 扫码确认页；需登录，确认后客户端轮询可取到票据 |
-| `/api/auth/qr/create` | POST | 创建扫码会话，返回 `id`、`secret`、`scanUrl`、`expiresIn` |
+| `/api/auth/qr/create` | POST | 创建扫码会话，返回 `id`、`secret`、`scanUrl`（内容为 `jsspace://qr?id=…`）、`expiresIn` |
 | `/api/auth/qr/{id}/status?secret=` | GET | 轮询扫码状态：`pending` / `confirmed`（含 `ticket`）/ `expired` |
+| `/api/auth/qr/{id}/confirm` | POST | **手机客户端**用自己的 Bearer 令牌确认本次扫码登录；Cookie 会话一律拒绝 |
 | `/api/auth/token` | POST | 票据换令牌：浏览器流程传 `codeVerifier`，扫码流程传 `secret` |
 | `/api/auth/refresh` | POST | 刷新令牌（轮换，旧刷新令牌立即失效） |
 | `/api/auth/revoke` | POST | 吊销访问令牌或刷新令牌 |
@@ -33,7 +34,9 @@ tests/Jsspace.Auth.Client.Tests   .NET 单元测试
 约束与安全设计：
 
 - 授权页只接受 `jsspace://` 自定义协议或 `http://127.0.0.1|localhost` 回环回调，避免开放跳转。
-- 浏览器流程强制 PKCE（S256），票据 120 秒一次性；扫码会话 3 分钟，密钥只返回给发起扫码的客户端。
+- 浏览器流程强制 PKCE（S256），票据 120 秒一次性；扫码会话 3 分钟，`secret` 只返回给展示二维码的那台设备。
+- 扫码确认只接受 `Authorization: Bearer`，且令牌所属账号必须可用；网页 Cookie 登录态不能用来确认扫码，
+  避免把「手机浏览器的登录状态」当成授权依据。
 - `client_id` 只允许字母、数字、`.`、`-`、`_`，最长 64 字符。
 - 令牌与账号安全戳绑定：改密码/停用账号后旧令牌立即失效。
 - 返回给接入方的账号信息只有三项：`id`（服务端生成的虚拟 ID，`u_` 开头，同一账号稳定）、`displayName`、`disabled`。
@@ -90,6 +93,12 @@ lifecycleScope.launch {
     val session = auth.startQrLogin()
     qrImageView.setImageBitmap(JsspaceQrCode.create(session.scanUrl, 720))
     val tokens = auth.awaitQrLogin(session)
+}
+
+// 手机客户端扫到别的设备（如 Windows 客户端）的二维码后确认：
+// 用本机令牌调用 /api/auth/qr/{id}/confirm，不需要浏览器
+lifecycleScope.launch {
+    auth.confirmQrLogin(scannedText)   // scannedText 为二维码原始内容 jsspace://qr?id=...
 }
 
 // 浏览器登录：Custom Tabs + 自定义协议

@@ -17,6 +17,8 @@ import java.security.MessageDigest
  * 支持两种登录：
  * 1. 浏览器授权（Custom Tabs + 自定义协议回调）：[createBrowserLogin] → [JsspaceBrowser.open] → 回调里调用 [handleCallback]；
  * 2. 扫码登录：[startQrLogin] → 把 scanUrl 画成二维码 → [awaitQrLogin]。
+ * 手机客户端还可以用 [confirmQrLogin] 扫描别的设备的二维码，用自己的令牌确认那台设备登录；
+ * 全程不依赖手机浏览器的登录态（浏览器 Cookie 不作为授权依据）。
  *
  * 令牌会自动保存到 [JsspaceTokenStore]，业务请求用 [accessToken] 取令牌即可（快过期时自动刷新）。
  */
@@ -123,6 +125,30 @@ class JsspaceAuthClient(
             }
             delay(pollMillis)
         }
+    }
+
+    /**
+     * 手机客户端扫码后确认登录：用本机已登录的令牌授权另一台设备，不需要手机浏览器参与。
+     * qrContent 是二维码原始内容（jsspace://qr?id=...），也兼容纯 id 或任何带 id 参数的链接。
+     */
+    suspend fun confirmQrLogin(qrContent: String) {
+        val id = parseQrId(qrContent)
+            ?: throw JsspaceAuthException("invalid_qr", "二维码内容无法识别")
+        val token = accessToken()
+            ?: throw JsspaceAuthException("unauthorized", "请先在本机登录后再确认")
+        request("/api/auth/qr/${Uri.encode(id)}/confirm", "POST", JSONObject(), token)
+    }
+
+    private fun parseQrId(content: String): String? {
+        val text = content.trim()
+        if (text.isEmpty()) return null
+        if (text.startsWith("jsspace://qr")) {
+            return Uri.parse(text).getQueryParameter("id")
+        }
+        if (Regex("^[A-Za-z0-9_-]{8,64}$").matches(text)) {
+            return text
+        }
+        return runCatching { Uri.parse(text).getQueryParameter("id") }.getOrNull()
     }
 
     // ---------- 令牌 ----------

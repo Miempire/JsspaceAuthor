@@ -42,7 +42,10 @@ namespace Jsspace.Auth
         }
     }
 
-    /// <summary>扫码登录会话：把 ScanUrl 画成二维码，调用 WaitAsync 等待手机确认。</summary>
+    /// <summary>
+    /// 扫码登录会话：把 ScanUrl 画成二维码，调用 WaitAsync 等待另一台已登录的手机客户端确认。
+    /// 确认动作由手机客户端用自己的令牌完成，不依赖手机浏览器的登录态。
+    /// </summary>
     public sealed class QrLoginSession
     {
         private readonly JsspaceAuthClient _client;
@@ -56,7 +59,7 @@ namespace Jsspace.Auth
             ExpiresAt = expiresAt;
         }
 
-        /// <summary>二维码内容（一个网页地址），交给二维码生成库绘制即可。</summary>
+        /// <summary>二维码内容（jsspace://qr?id=...），交给二维码生成库绘制即可。</summary>
         public string ScanUrl { get; }
 
         public string Id { get; }
