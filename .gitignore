@@ -1,0 +1,24 @@
+# .NET
+bin/
+obj/
+artifacts/
+*.nupkg
+*.snupkg
+*.user
+
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+captures/
+.cxx/
+
+# IDE
+.idea/
+.vs/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Jsspace.Auth</RootNamespace>
+    <AssemblyName>Jsspace.Auth.Client</AssemblyName>
+    <PackageId>Jsspace.Auth.Client</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Miempire</Authors>
+    <Company>JSSpace</Company>
+    <Description>JSSpace 登录器客户端 SDK：浏览器授权登录、扫码登录、令牌刷新与吊销。</Description>
+    <PackageTags>jsspace;auth;login;sso;oauth</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/Miempire/JsspaceAuthor</RepositoryUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+</Project>
