@@ -1,7 +1,6 @@
 package com.jsspace.auth
 
 import android.os.Build
-import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
@@ -23,13 +22,13 @@ data class JsspaceAuthConfig(
     }
 }
 
-/** 账号信息。 */
+/**
+ * 账号信息：只包含服务端分配的虚拟 ID、显示名与是否被禁用。
+ * 不提供用户名、角色和站长标识，客户端不要据此做权限判断。
+ */
 data class JsspaceUser(
     val id: String,
-    val userName: String,
     val displayName: String,
-    val roles: List<String>,
-    val isOwner: Boolean,
     val disabled: Boolean
 )
 
@@ -84,19 +83,9 @@ internal object JsspaceJson {
 
     fun user(json: JSONObject?): JsspaceUser? {
         if (json == null) return null
-        val roles = mutableListOf<String>()
-        val array: JSONArray? = json.optJSONArray("roles")
-        if (array != null) {
-            for (index in 0 until array.length()) {
-                roles.add(array.optString(index, ""))
-            }
-        }
         return JsspaceUser(
             id = string(json, "id"),
-            userName = string(json, "userName"),
             displayName = string(json, "displayName"),
-            roles = roles,
-            isOwner = json.optBoolean("isOwner", false),
             disabled = json.optBoolean("disabled", false)
         )
     }
@@ -127,10 +116,7 @@ internal object JsspaceJson {
         tokens.user?.let { user ->
             val node = JSONObject()
             node.put("id", user.id)
-            node.put("userName", user.userName)
             node.put("displayName", user.displayName)
-            node.put("roles", JSONArray(user.roles))
-            node.put("isOwner", user.isOwner)
             node.put("disabled", user.disabled)
             json.put("user", node)
         }

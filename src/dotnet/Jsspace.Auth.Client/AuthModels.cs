@@ -1,27 +1,24 @@
 using System;
-using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace Jsspace.Auth
 {
-    /// <summary>登录成功后返回的账号信息。</summary>
+    /// <summary>
+    /// 登录成功后返回的账号信息。
+    /// 只包含服务端分配的虚拟 ID、显示名与是否被禁用：不提供用户名、角色和站长标识，
+    /// 客户端不要根据这些信息做权限判断，权限始终由服务端接口决定。
+    /// </summary>
     public sealed class JsspaceUser
     {
+        /// <summary>对外虚拟 ID（u_ 开头，同一账号稳定不变），不是服务器内部账号 ID。</summary>
         [JsonPropertyName("id")]
         public string Id { get; set; } = "";
 
-        [JsonPropertyName("userName")]
-        public string UserName { get; set; } = "";
-
+        /// <summary>显示名，可直接用于界面问候。</summary>
         [JsonPropertyName("displayName")]
         public string DisplayName { get; set; } = "";
 
-        [JsonPropertyName("roles")]
-        public List<string> Roles { get; set; } = new List<string>();
-
-        [JsonPropertyName("isOwner")]
-        public bool IsOwner { get; set; }
-
+        /// <summary>账号是否已被停用；正常登录应为 false，为 true 时界面应提示并清理令牌。</summary>
         [JsonPropertyName("disabled")]
         public bool Disabled { get; set; }
     }

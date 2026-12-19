@@ -52,7 +52,7 @@ if (mode == "logout")
 var user = await client.GetUserInfoAsync();
 if (user != null)
 {
-    Console.WriteLine($"已登录：{user.DisplayName}（{user.UserName}），角色：{string.Join(",", user.Roles)}");
+    Console.WriteLine($"已登录：{user.DisplayName}（{user.Id}）");
     return 0;
 }
 
@@ -63,7 +63,7 @@ if (mode == "browser")
     Console.WriteLine(session.AuthorizeUrl);
     await client.OpenBrowserAsync(session);
     var tokens = await session.Completion;
-    Console.WriteLine($"登录成功：{tokens.User?.DisplayName}（{tokens.User?.UserName}）");
+    Console.WriteLine($"登录成功：{tokens.User?.DisplayName}（{tokens.User?.Id}）");
 }
 else
 {
@@ -71,11 +71,11 @@ else
     Console.WriteLine("请用手机扫码（或直接打开下面的地址）：");
     Console.WriteLine(session.ScanUrl);
     var tokens = await session.WaitAsync();
-    Console.WriteLine($"登录成功：{tokens.User?.DisplayName}（{tokens.User?.UserName}）");
+    Console.WriteLine($"登录成功：{tokens.User?.DisplayName}（{tokens.User?.Id}）");
 }
 
 var current = await client.GetUserInfoAsync();
 Console.WriteLine(current == null
     ? "令牌已保存，但读取账号信息失败"
-    : $"当前账号：{current.DisplayName}，角色：{string.Join(",", current.Roles)}");
+    : $"当前账号：{current.DisplayName}（{current.Id}）");
 return 0;
